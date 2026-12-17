@@ -55,6 +55,7 @@ export default function WalletPage() {
         </div>
         <button
           onClick={logout}
+          data-tap
           className="underline-offset-4 hover:underline text-[13px] font-medium text-grey-500 hover:text-black"
         >
           Sign out
@@ -72,6 +73,7 @@ export default function WalletPage() {
             </p>
             <Link
               href="/account/affiliate"
+              data-tap
               className="underline-offset-4 hover:underline mt-6 inline-block text-[13px] font-medium text-black"
             >
               Manage affiliate →

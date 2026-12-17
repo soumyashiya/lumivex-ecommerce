@@ -30,7 +30,7 @@ export function ContactIntro() {
 export function ContactMain() {
   return (
     <section className="container-ag pb-3xl desktop:pb-8xl">
-      <div className="grid gap-xl desktop:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] desktop:gap-4xl">
+      <div className="grid grid-cols-1 gap-xl desktop:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] desktop:gap-4xl">
         <ContactDetails />
         <EnquiryForm />
       </div>
@@ -45,7 +45,8 @@ function ContactDetails() {
         <p className="label-mono">Email</p>
         <a
           href={`mailto:${CONTACT.email}`}
-          className="mt-xs inline-block text-xl text-green underline decoration-transparent underline-offset-4 transition-colors duration-200 ease-ag hover:decoration-green tablet:text-2xl"
+          data-tap
+          className="mt-xs inline-block break-all text-lg text-green underline decoration-transparent underline-offset-4 transition-colors duration-200 ease-ag hover:decoration-green sm:break-normal sm:text-xl tablet:text-2xl"
         >
           {CONTACT.email}
         </a>

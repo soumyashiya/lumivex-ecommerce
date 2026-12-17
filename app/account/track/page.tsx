@@ -91,6 +91,7 @@ function TrackView() {
         </div>
         <button
           onClick={logout}
+          data-tap
           className="underline-offset-4 hover:underline text-[13px] font-medium text-grey-500 hover:text-black"
         >
           Sign out
@@ -117,7 +118,7 @@ function TrackView() {
               id="order-select"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
-              className="mt-3 w-full rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-sm text-black outline-none focus:border-green"
+              className="mt-3 w-full rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-base text-black outline-none focus:border-green"
             >
               {summaries.map((row) => {
                 const num = String(row.order_number ?? '');
@@ -193,8 +194,8 @@ function TrackDetail({
           const failed = rejected && i === 1;
           const isLast = i === steps.length - 1;
           return (
-            <li key={s.key} className={`flex items-start ${isLast ? 'flex-none' : 'flex-1'}`}>
-              <div className="flex flex-col items-start gap-3">
+            <li key={s.key} className={`flex min-w-0 items-start ${isLast ? 'flex-none' : 'flex-1'}`}>
+              <div className="flex min-w-0 flex-col items-start gap-3">
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-pill text-[11px] font-medium ${
                     failed

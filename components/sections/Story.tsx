@@ -70,7 +70,7 @@ export default function Story({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div id="story" className={`grid gap-2xl desktop:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] desktop:gap-4xl ${className}`}>
+    <div id="story" className={`grid grid-cols-1 gap-lg tablet:gap-2xl desktop:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] desktop:gap-4xl ${className}`}>
         {/* Copy column — badge top-right, text pinned to the bottom */}
         <div className="flex flex-col justify-between gap-2xl">
           <DragBadge label={STORY.dragHint} className="hidden self-end desktop:block" />
@@ -84,7 +84,8 @@ export default function Story({ className = '' }: { className?: string }) {
               {STORY.intro}
             </p>
 
-            <div className="mt-xl flex gap-sm">
+            {/* Touch users swipe; arrows are a pointer affordance. */}
+            <div className="mt-xl hidden gap-sm tablet:flex">
               {([-1, 1] as const).map((dir) => (
                 <button
                   key={dir}

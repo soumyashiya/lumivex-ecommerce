@@ -195,7 +195,7 @@ function Input({
       <span className="text-[12px] font-medium text-grey-500">{label}</span>
       <input
         {...props}
-        className="rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-sm text-black outline-none focus:border-green"
+        className="rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-base text-black outline-none focus:border-green"
       />
     </label>
   );

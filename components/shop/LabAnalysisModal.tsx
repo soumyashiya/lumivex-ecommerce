@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useId, useRef, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, Close } from '@/components/ui/Icons';
+import { useSheet } from '@/components/ui/useSheet';
 
 export type LabAnalysisData = {
   purity?: string;
@@ -18,8 +19,9 @@ export type LabAnalysisData = {
  * (desktop only), then the header (badge · title · "Verified report" pill ·
  * close), three stat cards with small icons, one compound card per compound
  * with an accent edge, and a footer pairing the note with the report action.
- * Phones get a bottom sheet without the illustration. Figures come from
- * `product.janoshik`.
+ * Phones get a bottom sheet instead (`PhoneFigures`): purity as a dial beside
+ * the batch and fill, one row per compound, and the report button pinned to
+ * the bottom edge. Figures come from `product.janoshik`.
  */
 export default function LabAnalysisModal({
   open,
@@ -33,45 +35,20 @@ export default function LabAnalysisModal({
   productName?: string;
   data: LabAnalysisData;
 }) {
-  const reduce = useReducedMotion();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Escape to close, scroll lock, focus in on open / back out on close, and
-  // Tab kept inside the dialog.
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const t = window.setTimeout(() => panelRef.current?.focus(), 50);
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return onClose();
-      if (e.key !== 'Tab' || !panelRef.current) return;
-      const items = panelRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], [tabindex]:not([tabindex="-1"])',
-      );
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      previous?.focus?.();
-    };
-  }, [open, onClose]);
+  const { panelProps, handleProps, rise, animated } = useSheet({
+    open,
+    onClose,
+    panelRef,
+    wide: {
+      initial: { opacity: 0, y: 28 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: 20 },
+      transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+    },
+  });
 
   const compounds = data.compounds ?? [];
 
@@ -82,14 +59,6 @@ export default function LabAnalysisModal({
   ];
   const shown = facts.filter((f) => !!f.value);
 
-  const panelMotion = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : {
-        initial: { opacity: 0, y: 28 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: 20 },
-      };
-
   return (
     <AnimatePresence>
       {open && (
@@ -98,7 +67,7 @@ export default function LabAnalysisModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.28 }}
           className="fixed inset-0 z-[110] flex items-end justify-center bg-[rgba(10,18,18,0.5)] backdrop-blur-md tablet:items-center tablet:p-lg"
           onClick={onClose}
         >
@@ -108,10 +77,9 @@ export default function LabAnalysisModal({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            {...panelMotion}
-            transition={{ duration: reduce ? 0.15 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+            {...panelProps}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-[28px] border border-white bg-[linear-gradient(140deg,#ffffff_0%,#f4faf6_40%,#e4f2ea_100%)] shadow-[0_60px_120px_-40px_rgba(15,46,47,0.65),inset_0_1px_0_rgba(255,255,255,0.9)] outline-none tablet:max-w-[700px] tablet:rounded-[28px]"
+            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[28px] border border-white bg-[linear-gradient(140deg,#ffffff_0%,#f4faf6_40%,#e4f2ea_100%)] shadow-[0_60px_120px_-40px_rgba(15,46,47,0.65),inset_0_1px_0_rgba(255,255,255,0.9)] outline-none tablet:max-w-[700px] tablet:rounded-[28px]"
           >
             {/* Soft background glows and the bottom wave */}
             <span
@@ -124,17 +92,25 @@ export default function LabAnalysisModal({
             />
             <Wave />
 
-            <div className="relative overflow-y-auto">
+            {/* Grab bar: phones drag the sheet down from here to close it. */}
+            <div
+              {...handleProps}
+              className="relative flex shrink-0 cursor-grab touch-none justify-center pb-xs pt-smd tablet:hidden"
+            >
+              <span aria-hidden className="h-[5px] w-[44px] rounded-pill bg-green/20" />
+            </div>
+
+            <div data-lenis-prevent className="relative min-h-0 overflow-y-auto overscroll-contain">
               <div className="grid tablet:grid-cols-[130px_1fr]">
                 {/* Illustration column (tablet and up) */}
                 <div className="relative hidden tablet:block">
                   <FlaskIllustration />
                 </div>
 
-                <div className="px-md pb-md pt-md tablet:px-lg tablet:pb-lg tablet:pr-xl tablet:pt-xl">
+                <div className="px-mdl pb-mdl pt-xs tablet:px-lg tablet:pb-lg tablet:pr-xl tablet:pt-xl">
                   {/* Header */}
-                  <div className="flex items-start gap-md">
-                    <span className="flex size-[56px] shrink-0 items-center justify-center rounded-[16px] bg-[linear-gradient(145deg,#1a6b5f_0%,#023d3d_70%)] text-white shadow-[0_14px_28px_-14px_rgba(2,61,61,0.8),inset_0_1px_0_rgba(255,255,255,0.2)] tablet:size-[60px] tablet:rounded-[18px]">
+                  <div {...handleProps} className="flex items-start gap-md max-tablet:touch-none">
+                    <span className="hidden size-[56px] shrink-0 items-center justify-center rounded-[16px] bg-[linear-gradient(145deg,#1a6b5f_0%,#023d3d_70%)] text-white shadow-[0_14px_28px_-14px_rgba(2,61,61,0.8),inset_0_1px_0_rgba(255,255,255,0.2)] tablet:flex tablet:size-[60px] tablet:rounded-[18px]">
                       <FlaskIcon />
                     </span>
                     <span
@@ -152,7 +128,7 @@ export default function LabAnalysisModal({
                       </div>
                       <h2
                         id={titleId}
-                        className="mt-sm font-serif text-[30px] leading-[1] text-green-deep tablet:text-[36px]"
+                        className="mt-smd font-serif text-[30px] leading-[1] text-green-deep tablet:mt-sm tablet:text-[36px]"
                       >
                         Janoshik Third-Party Lab Analysis
                       </h2>
@@ -171,11 +147,13 @@ export default function LabAnalysisModal({
                     </button>
                   </div>
 
+                  <PhoneFigures data={data} rise={rise} animated={animated} />
+
                   {/* Stat cards */}
                   {shown.length > 0 && (
                     <dl
-                      className={`mt-lg grid gap-sm ${
-                        shown.length >= 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'
+                      className={`mt-lg hidden gap-sm tablet:grid ${
+                        shown.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'
                       }`}
                     >
                       {shown.map((f) => (
@@ -206,7 +184,7 @@ export default function LabAnalysisModal({
 
                   {/* Compound cards */}
                   {compounds.length > 0 && (
-                    <ul className="mt-sm space-y-sm">
+                    <ul className="mt-sm hidden space-y-sm tablet:block">
                       {compounds.map((c) => (
                         <li
                           key={c.name}
@@ -246,7 +224,7 @@ export default function LabAnalysisModal({
               </div>
 
               {/* Footer: note + action */}
-              <div className="relative mx-md mb-md flex flex-col gap-md rounded-[20px] p-md backdrop-blur-sm bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-18px_rgba(15,46,47,0.35)] ring-1 ring-[rgba(2,61,61,0.06)] tablet:mx-xl tablet:mb-xl tablet:flex-row tablet:items-center">
+              <div className="relative hidden gap-md rounded-[20px] p-md backdrop-blur-sm bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-18px_rgba(15,46,47,0.35)] ring-1 ring-[rgba(2,61,61,0.06)] tablet:mx-xl tablet:mb-xl tablet:flex tablet:items-center">
                 {compounds.length > 0 && (
                   <div className="flex flex-1 items-center gap-md">
                     <ShieldIcon />
@@ -266,16 +244,112 @@ export default function LabAnalysisModal({
                   className="flex shrink-0 items-center justify-between gap-md rounded-pill bg-[linear-gradient(135deg,#1a6b5f_0%,#023d3d_55%,#0f2e2f_100%)] py-sm pl-lg pr-sm text-base text-white shadow-[0_16px_30px_-16px_rgba(2,61,61,0.9),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[filter] duration-200 ease-ag hover:brightness-110"
                 >
                   View Full Janoshik Report
-                  <span className="flex size-[36px] items-center justify-center rounded-pill bg-white text-green">
+                  <span className="flex size-[36px] shrink-0 items-center justify-center rounded-pill bg-white text-green">
                     <ArrowRight size={18} />
                   </span>
                 </button>
               </div>
             </div>
+
+            {/* Phones: the one action, always in reach. */}
+            <div className="relative shrink-0 border-t border-green/10 bg-white/80 px-mdl pb-[calc(16px+env(safe-area-inset-bottom))] pt-smd tablet:hidden">
+              <button type="button" onClick={onViewReport} className="btn btn-primary w-full">
+                View Full Janoshik Report
+                <ArrowRight size={18} />
+              </button>
+            </div>
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** The figures as phones show them. */
+function PhoneFigures({
+  data,
+  rise,
+  animated,
+}: {
+  data: LabAnalysisData;
+  rise: ReturnType<typeof useSheet>['rise'];
+  animated: boolean;
+}) {
+  const purity = Number.parseFloat(data.purity ?? '');
+  const compounds = data.compounds ?? [];
+  const facts = [
+    { label: 'Batch number', value: data.batchNumber },
+    { label: 'Fill volume', value: data.fillVolume },
+  ].filter((f) => f.value);
+
+  return (
+    <div className="mt-mdl space-y-smd tablet:hidden">
+      <motion.div
+        {...rise(0)}
+        className="flex items-center gap-mdl rounded-xl bg-white p-md ring-1 ring-green/10"
+      >
+        {Number.isFinite(purity) && (
+          <div className="relative size-[112px] shrink-0">
+            <svg viewBox="0 0 112 112" aria-hidden className="size-full -rotate-90">
+              <circle cx="56" cy="56" r="51" fill="none" strokeWidth="6" className="stroke-green/10" />
+              <motion.circle
+                cx="56"
+                cy="56"
+                r="51"
+                fill="none"
+                strokeWidth="6"
+                className="stroke-sage"
+                initial={animated ? { pathLength: 0 } : false}
+                animate={{ pathLength: purity / 100 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+              />
+            </svg>
+            <p className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-lg leading-6 text-green-deep">{data.purity}</span>
+              <span className="text-xs text-grey-500">purity</span>
+            </p>
+          </div>
+        )}
+        <dl className="min-w-0 flex-1 divide-y divide-green/10">
+          {facts.map((f) => (
+            <div key={f.label} className="py-sm first:pt-0 last:pb-0">
+              <dt className="text-sm text-grey-500">{f.label}</dt>
+              <dd className="break-words text-md leading-6 text-black">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </motion.div>
+
+      {compounds.length > 0 && (
+        <motion.div {...rise(1)} className="rounded-xl bg-white px-md ring-1 ring-green/10">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="text-xs text-grey-500">
+                <th scope="col" className="py-smd pr-sm font-normal">Compound</th>
+                <th scope="col" className="py-smd pr-sm font-normal">Concentration</th>
+                <th scope="col" className="py-smd text-right font-normal">Content</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compounds.map((c) => (
+                <tr key={c.name} className="border-t border-green/10 text-black">
+                  <th scope="row" className="py-smd pr-sm font-normal">{c.name}</th>
+                  <td className="whitespace-nowrap py-smd pr-sm">{c.concentration}</td>
+                  <td className="whitespace-nowrap py-smd text-right text-green">{c.content}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </motion.div>
+      )}
+
+      {compounds.length > 0 && (
+        <motion.p {...rise(2)} className="text-sm text-grey-500">
+          Concentration is measured per mL; verified content reflects the total
+          assayed mass across the stated fill volume.
+        </motion.p>
+      )}
+    </div>
   );
 }
 

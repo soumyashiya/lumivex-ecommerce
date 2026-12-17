@@ -13,9 +13,12 @@ export default function Logo({
   // md is the header wordmark. Sized against the header's own height —
   // 64px on mobile, 90px at desktop — so it reads large without crowding
   // the bar.
+  // `md` steps down below 360px: on a fold's cover screen the 30px wordmark
+  // plus the menu toggle and cart no longer fit on one line, and the header
+  // is the one bar whose contents can neither wrap nor scroll.
   const scale = {
     sm: 'text-lg',
-    md: 'text-[26px] desktop:text-[44px]',
+    md: 'text-[26px] min-[360px]:text-[30px] tablet:text-[26px] desktop:text-[44px]',
     lg: 'text-[clamp(3rem,10vw,7rem)]',
   }[size];
 

@@ -57,7 +57,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close assistant' : 'Open assistant'}
-        className="fixed bottom-6 right-6 z-[60] flex h-14 w-14 items-center justify-center rounded-pill bg-green text-white shadow-[0_20px_50px_-15px_rgba(28,26,23,0.55)] transition-colors hover:bg-green-hover"
+        className="fixed bottom-[calc(16px+var(--dock-h)+env(safe-area-inset-bottom))] right-md z-[60] flex h-12 w-12 tablet:bottom-6 tablet:right-6 tablet:h-14 tablet:w-14 items-center justify-center rounded-pill bg-green text-white shadow-[0_20px_50px_-15px_rgba(28,26,23,0.55)] transition-colors hover:bg-green-hover"
       >
         {open ? (
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -77,7 +77,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-24 right-6 z-[60] flex h-[560px] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[12px] border border-[color:var(--border-soft)] bg-white shadow-[0_30px_80px_-20px_rgba(28,26,23,0.45)]"
+            className="fixed inset-x-md bottom-[calc(76px+var(--dock-h)+env(safe-area-inset-bottom))] z-[60] flex h-[min(560px,calc(100dvh-112px-var(--dock-h)))] sm:left-auto sm:w-[380px] tablet:bottom-24 tablet:right-6 flex-col overflow-hidden rounded-[12px] border border-[color:var(--border-soft)] bg-white shadow-[0_30px_80px_-20px_rgba(28,26,23,0.45)]"
           >
             <div className="border-b border-[color:var(--border-soft)] px-5 py-4">
               <p className="text-[11px] uppercase tracking-label text-grey-500">
@@ -153,7 +153,7 @@ export default function ChatWidget() {
                   onChange={(e) => setInput(e.target.value)}
                   maxLength={1000}
                   placeholder="Ask anything…"
-                  className="min-w-0 flex-1 rounded-pill border border-[color:var(--border-soft)] bg-white px-4 py-2.5 text-sm text-black outline-none focus:border-green"
+                  className="min-w-0 flex-1 rounded-pill border border-[color:var(--border-soft)] bg-white px-4 py-2.5 text-base text-black outline-none focus:border-green"
                 />
                 <button
                   type="submit"

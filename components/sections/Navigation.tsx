@@ -8,7 +8,7 @@ import Logo from '@/components/ui/Logo';
 import CartButton from '@/components/cart/CartButton';
 import AccountMenu from '@/components/ui/AccountMenu';
 import { ButtonLink } from '@/components/ui/Button';
-import { ChevronDown, Close, Menu as MenuIcon } from '@/components/ui/Icons';
+import { ChevronDown, Close, Menu as MenuIcon, Search } from '@/components/ui/Icons';
 
 /**
  * Header: an opaque white bar pinned below the notice strip, with three
@@ -72,7 +72,10 @@ export default function Navigation() {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-[calc(var(--bar-h)+env(safe-area-inset-top))] z-50 border-b border-[color:var(--border-soft)] bg-white"
+      className={`fixed inset-x-0 top-[calc(var(--bar-h)+env(safe-area-inset-top))] border-b border-[color:var(--border-soft)] bg-white ${
+        // Open, the menu must sit above the chat button (z-60).
+        mobileOpen ? 'z-[65]' : 'z-50'
+      }`}
     >
       {/* 64px tall with 24px gutters on mobile, 90px with 56px gutters from
           desktop — the reference header's own metrics. */}
@@ -81,14 +84,14 @@ export default function Navigation() {
         className="container-header flex h-[var(--header-h)] items-center justify-between gap-md"
       >
         {/* Left: menu toggle (below desktop), the brand, then menu groups */}
-        <div className="flex items-center gap-sm desktop:gap-xl">
+        <div className="flex items-center gap-xs desktop:gap-xl">
           <button
             type="button"
             data-touch-target
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="-ml-sm inline-flex h-9 w-9 items-center justify-center text-black desktop:hidden"
+            className="-ml-smd inline-flex h-11 w-11 items-center justify-center text-black desktop:hidden"
           >
             {mobileOpen ? <MenuIconClose /> : <MenuIcon />}
           </button>
@@ -96,7 +99,7 @@ export default function Navigation() {
           <Link
             href="/"
             onClick={closeAll}
-            className="text-green"
+            className="inline-flex min-h-[44px] items-center text-green"
             aria-label="Lumivex — home"
           >
             <Logo />
@@ -117,12 +120,18 @@ export default function Navigation() {
                   onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen(group.label)}
                   onPointerLeave={(e) => e.pointerType === 'mouse' && hoverClose()}
                 >
+                  {/* `self-stretch` makes the trigger as tall as the bar
+                      itself. Nothing moves — the label is still centred on
+                      the same line — but on a touch tablet wide enough for
+                      the desktop header (iPad Pro portrait is exactly 1024px)
+                      the target grows from 28px to the full 90px rather than
+                      being a thin strip of text. */}
                   <button
                     type="button"
                     onClick={() => setOpenGroup((g) => (g === group.label ? null : group.label))}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    className={`inline-flex items-center gap-xs px-smd text-lg leading-7 transition-colors duration-200 ease-ag ${
+                    className={`inline-flex items-center gap-xs self-stretch px-smd text-lg leading-7 transition-colors duration-200 ease-ag ${
                       isOpen ? 'text-green' : 'text-black hover:text-green'
                     }`}
                   >
@@ -154,7 +163,22 @@ export default function Navigation() {
         </div>
 
         {/* Right: cart and account */}
-        <div className="flex items-center gap-smd desktop:gap-lg">
+        <div className="flex items-center gap-xs tablet:gap-smd desktop:gap-lg">
+          {/* Phones only: opens the catalogue with its search field focused. */}
+          <Link
+            href="/shop?search=1"
+            aria-label="Search the catalogue"
+            onClick={(e) => {
+              closeAll();
+              const field = document.getElementById('shop-search');
+              if (!field) return;
+              e.preventDefault();
+              field.focus();
+            }}
+            className="inline-flex h-11 w-11 items-center justify-center text-black tablet:hidden"
+          >
+            <Search />
+          </Link>
           <CartButton />
           <div className="hidden desktop:block">
             <AccountMenu />
@@ -272,7 +296,7 @@ function MenuPanel({
   return (
     <div
       id={id}
-      className={`absolute -left-lg top-[calc(100%+1px)] w-[480px] rounded-b-xl border-x border-b border-[color:var(--border-soft)] bg-white px-lg pb-lg pt-xl shadow-menu transition-[opacity,visibility] duration-200 ease-ag ${
+      className={`absolute -left-lg top-[calc(100%+1px)] w-[min(480px,calc(100vw-72px))] rounded-b-xl border-x border-b border-[color:var(--border-soft)] bg-white px-lg pb-lg pt-xl shadow-menu transition-[opacity,visibility] duration-200 ease-ag ${
         open ? 'visible opacity-100' : 'invisible opacity-0'
       }`}
     >

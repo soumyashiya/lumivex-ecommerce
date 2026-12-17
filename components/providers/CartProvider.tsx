@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type { Product } from '@/lib/data';
+import { PRODUCTS, type Product } from '@/lib/data';
 
 export type CartItem = {
   id: string;
@@ -34,6 +34,27 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = 'lumivex-cart';
 
+/** The parts of a cart line that come from the catalogue. */
+const fromCatalogue = (product: Product): Omit<CartItem, 'qty'> => ({
+  id: product.id,
+  slug: product.slug,
+  name: product.name,
+  price: product.priceValue,
+  image: product.tile?.src ?? product.image,
+  category: product.category,
+});
+
+/**
+ * A saved cart can be weeks old, and a photo or price may have changed since —
+ * a moved photo showed as a broken image. Keep only what the visitor chose
+ * (product and quantity) and take the rest from the current catalogue.
+ */
+const refresh = (saved: CartItem[]): CartItem[] =>
+  saved.map((item) => {
+    const product = PRODUCTS.find((p) => p.id === item.id);
+    return product ? { ...fromCatalogue(product), qty: item.qty } : item;
+  });
+
 export default function CartProvider({
   children,
 }: {
@@ -47,7 +68,7 @@ export default function CartProvider({
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) setItems(refresh(JSON.parse(raw)));
     } catch {
       /* ignore corrupt storage */
     }
@@ -74,15 +95,7 @@ export default function CartProvider({
       }
       return [
         ...prev,
-        {
-          id: product.id,
-          slug: product.slug,
-          name: product.name,
-          price: product.priceValue,
-          image: product.image,
-          category: product.category,
-          qty,
-        },
+        { ...fromCatalogue(product), qty },
       ];
     });
     setLastAdded((n) => n + 1);

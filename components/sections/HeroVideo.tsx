@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import HeroControls from '@/components/sections/HeroControls';
 
 type Props = {
   src: string;
@@ -12,6 +13,8 @@ type Props = {
    * over the footage. Leave unset for no tint.
    */
   tintUntil?: number;
+  /** Adds tap-to-pause over the clip on phones. */
+  phoneControls?: boolean;
 };
 
 /**
@@ -28,9 +31,11 @@ export default function HeroVideo({
   className,
   active = true,
   tintUntil,
+  phoneControls = false,
 }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reduced, setReduced] = useState(false);
+  const [phone, setPhone] = useState(false);
   const [tinted, setTinted] = useState(tintUntil !== undefined);
 
   // Show the tint only before the scene cut. Checked on every presented video
@@ -59,6 +64,18 @@ export default function HeroVideo({
       events.forEach((e) => video.removeEventListener(e, check));
     };
   }, [tintUntil]);
+
+  // Phones tap the picture to play or pause, so they never need the native set.
+  useEffect(() => {
+    if (!phoneControls) return;
+    const query = window.matchMedia('(max-width: 767px)');
+    const apply = () => setPhone(query.matches);
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, [phoneControls]);
+
+  const nativeControls = reduced && active && !phone;
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,9 +109,9 @@ export default function HeroVideo({
         loop
         playsInline
         preload="metadata"
-        controls={reduced && active}
-        aria-hidden={reduced && active ? undefined : true}
-        tabIndex={reduced && active ? undefined : -1}
+        controls={nativeControls}
+        aria-hidden={nativeControls ? undefined : true}
+        tabIndex={nativeControls ? undefined : -1}
       >
         {/* H.264 transcode of the hero footage. The original is HEVC, which
           Firefox can't decode at all and Chrome only plays where the platform
@@ -107,6 +124,7 @@ export default function HeroVideo({
           className={`pointer-events-none absolute inset-0 bg-green-deep/20 transition-opacity duration-200 ${tinted ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
+      {phoneControls && <HeroControls video={ref} />}
     </>
   );
 }

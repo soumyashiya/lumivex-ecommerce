@@ -1,13 +1,15 @@
 import Image from 'next/image';
 import { PRODUCTS, PROGRAMME } from '@/lib/data';
 import { ButtonLink } from '@/components/ui/Button';
-import { Check } from '@/components/ui/Icons';
+import { Certificate, Check, Flask, ShieldCheck, Snowflake } from '@/components/ui/Icons';
 
 /**
  * The offer block: a stone panel holding the product shot beside a deep
  * green panel carrying the itemised terms. This is the reference system's
  * signature layout — two full-bleed halves with no gutter between them, the
  * line items separated by hairlines, and a single full-width light button.
+ *
+ * Phones get their own arrangement, `ProgrammeCard`.
  *
  * Figures here are presentational. Order totals always come from the
  * checkout API.
@@ -16,8 +18,10 @@ export default function Programme() {
   const { heading, body, scope, cta, href, ticks, deliveries, discountPercent } = PROGRAMME;
 
   return (
-    <section id="programme" className="bg-green-deep">
-      <div className="desktop:grid desktop:grid-cols-2">
+    <section id="programme" className="bg-shell tablet:bg-green-deep">
+      <ProgrammeCard />
+
+      <div className="hidden tablet:block desktop:grid desktop:grid-cols-2">
         {/* Product side — the studio photograph (NAD+, Glow and Retatrutide
             kits with their pens on a cream sweep), full bleed to the panel's
             edges like the reference offer block. The background colour is the
@@ -27,7 +31,7 @@ export default function Programme() {
           data-reveal
           className="relative aspect-square overflow-hidden bg-[#eae5dc] desktop:aspect-auto"
         >
-          {/* Phones/tablets: a square version. Desktop: the half is taller
+          {/* Tablets: a square version. Desktop: the half is taller
               than it is wide (713×1080, so 2:3), hence a tall version — the
               same photo with its flat cream backdrop grown above and below,
               so nothing is cropped and the products sit with room around them. */}
@@ -99,5 +103,93 @@ export default function Programme() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Phones: the offer on one light card. Photo, heading and the delivery
+ * schedule come first with the button straight after, then what is included.
+ * The wide layout's first perk is left out, since it restates the heading.
+ */
+function ProgrammeCard() {
+  const { heading, body, scope, cta, href, deliveries, discountPercent, reassurance, perks } =
+    PROGRAMME;
+  const [, coldChain, priority, certificates] = perks;
+
+  const included = [
+    {
+      Icon: Flask,
+      title: scope.title,
+      text: `${PRODUCTS.length} research lines eligible · ${scope.text.toLowerCase()}`,
+    },
+    { Icon: Snowflake, ...coldChain },
+    { Icon: ShieldCheck, ...priority },
+    { Icon: Certificate, ...certificates },
+  ];
+
+  return (
+    <div className="container-ag py-2xl tablet:hidden">
+      <div
+        data-reveal
+        className="overflow-hidden rounded-xl border border-[color:var(--border-soft)] bg-white"
+      >
+        {/* The square photograph, trimmed of its empty backdrop. */}
+        <div className="relative aspect-[4/3] bg-[#eae5dc]">
+          <Image
+            src="/images/subscribe-new-square.webp"
+            alt="NAD+, Glow GHK-Cu and Retatrutide research kits with their pre-filled pens"
+            fill
+            sizes="(max-width: 767px) 100vw, 1px"
+            className="object-cover object-[center_55%]"
+          />
+        </div>
+
+        <div className="p-md pt-lg min-[360px]:p-mdl min-[360px]:pt-lg">
+          <h2 className="text-balance text-h2 text-green-deep">{heading}</h2>
+          <p className="mt-md text-base text-grey-700">{body}</p>
+
+          {/* The schedule, one cell per monthly delivery. */}
+          <ol
+            data-dark
+            className="mt-lg grid auto-cols-fr grid-flow-col divide-x divide-white/15 rounded-card-round bg-green-deep py-md text-center text-white"
+          >
+            {Array.from({ length: deliveries }, (_, i) => (
+              <li key={i}>
+                <span className="block text-sm text-white/70">Month {i + 1}</span>
+                <span className="mt-xxs block text-md leading-7 min-[360px]:text-lg min-[430px]:text-xl">{discountPercent}% off</span>
+              </li>
+            ))}
+          </ol>
+
+          <ButtonLink href={href} full arrow className="mt-md">
+            {cta}
+          </ButtonLink>
+          <p className="mt-smd flex items-center justify-center gap-xs text-sm text-cool-600">
+            <Check size={16} className="shrink-0 text-green" />
+            {reassurance}
+          </p>
+        </div>
+      </div>
+
+      <p data-reveal className="label-mono mt-xl">
+        Every standing order includes
+      </p>
+      <ul data-reveal className="mt-xs">
+        {included.map(({ Icon, title, text }) => (
+          <li
+            key={title}
+            className="flex gap-md border-b border-[color:var(--border-hair)] py-md last:border-0 last:pb-0"
+          >
+            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-pill bg-green/10 text-green">
+              <Icon size={20} />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-md leading-6 text-black">{title}</h3>
+              <p className="mt-xxs text-sm text-cool-600">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

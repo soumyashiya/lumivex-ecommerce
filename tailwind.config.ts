@@ -49,6 +49,9 @@ const config: Config = {
         'off-white': '#f6f5f1',
         cream: '#f4f1ea',
         stone: '#edebe4',
+        // Phone homepage: page ground and the tinted panels that sit on it.
+        shell: '#fbf8f4',
+        sand: '#f1e9de',
         mint: '#f0f9f3',
         mist: '#edf0ee',
 

@@ -32,6 +32,8 @@ export type HeroSlide = {
   /** Headline, one array entry per rendered line. */
   title: string[];
   body: string;
+  /** Shorter line for phones, where the copy sits over the video. */
+  bodyShort?: string;
   /** Seconds held before advancing. */
   hold: number;
   /**
@@ -54,6 +56,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     src: '/videos/new-hero-h264.mp4',
     title: ['Lab-tested peptides,', 'delivered cold.'],
     body: 'Research-grade peptides for UK and EU labs. Every batch third-party tested, with free cold-chain shipping and the certificate for your batch.',
+    bodyShort: 'Research-grade peptides for UK and EU labs.',
     hold: 8,
   },
   {
@@ -87,6 +90,44 @@ export const RESEARCH_DISCLAIMER =
 
 export const CHECKOUT_ACKNOWLEDGEMENT =
   'By proceeding with this purchase, you acknowledge that these products are intended solely for laboratory research purposes and are not intended for human or veterinary use. These products are not intended to diagnose, treat, cure, or prevent any disease.';
+
+/** Phones show one fixed notice in place of the rotating line. */
+export const MOBILE_NOTICE = {
+  lead: 'Every batch third-party',
+  rest: 'tested',
+  source: 'by Janoshik Analytical',
+  aside: 'Trusted quality',
+};
+
+/** Phone-only homepage blocks between the trust strip and the catalogue. */
+export const MOBILE_INTRO = {
+  science: {
+    eyebrow: 'Advanced research',
+    heading: 'Science you can trust.',
+    body: 'Premium peptide solutions for research and development.',
+    cta: 'Explore research',
+    image: '/images/mobile-intro/molecule.webp',
+    href: '/#why-us',
+  },
+  commitment: {
+    eyebrow: 'Our commitment',
+    heading: 'Quality. Purity. Proof.',
+    cards: [
+      {
+        title: 'Independently tested',
+        text: 'Every batch assayed by Janoshik Analytical.',
+        image: '/images/mobile-intro/autosampler.webp',
+        href: '/#why-us',
+      },
+      {
+        title: 'Matched by batch',
+        text: 'The report for the exact kit you receive.',
+        image: '/images/mobile-intro/vials.webp',
+        href: '/#process',
+      },
+    ],
+  },
+};
 
 export const ANNOUNCEMENTS = [
   'Free cold-chain shipping across the UK & EU',
@@ -221,18 +262,22 @@ export const MENU: MenuGroup[] = [
 /** Four-up reassurance strip directly below the hero. */
 export const TRUST_POINTS = [
   {
+    icon: 'cold' as const,
     title: 'Free cold-chain shipping',
     text: 'Insulated 2–8°C packaging on every order across the UK and EU.',
   },
   {
+    icon: 'tested' as const,
     title: 'Third-party tested',
     text: 'Every batch assayed by Janoshik Analytical before it goes on sale.',
   },
   {
+    icon: 'certificate' as const,
     title: 'Certificate with your order',
     text: 'The report for the exact batch you receive, matched by batch number.',
   },
   {
+    icon: 'support' as const,
     title: 'Real people on support',
     text: 'Questions answered by our catalogue team, usually within the working day.',
   },
@@ -304,6 +349,8 @@ export const PROGRAMME = {
   scope: { title: 'Works with every compound', text: 'Add one line or several' },
   cta: 'Start a standing order',
   href: '/shop',
+  /** Phones: the line under the button. */
+  reassurance: 'Pause or cancel any time',
   ticks: ['Free cold-chain shipping', 'Pause or cancel any time', 'Certificate emailed on dispatch'],
   perks: [
     {
@@ -927,9 +974,7 @@ export const PRODUCTS: Product[] = [
   },
   /* The three below are listed from their cartons only. No Janoshik report
      has been issued for them yet, so they carry no purity, fill volume or
-     batch number, and `enquiryOnly` keeps them out of the cart until a price
-     is set against the backend. Remove that flag and add `price` /
-     `priceValue` once both exist. */
+     batch number. Add a `janoshik` block once a report exists. */
   {
     id: 'cjc-1295-10',
     slug: 'cjc-1295-10mg',
@@ -938,9 +983,8 @@ export const PRODUCTS: Product[] = [
     category: 'Growth Factor Research',
     description:
       'CJC-1295 without DAC, supplied as a reference peptide for in vitro growth-factor and receptor-signalling research.',
-    price: 'Price on enquiry',
-    priceValue: 0,
-    enquiryOnly: true,
+    price: '$159',
+    priceValue: 159,
     image: '/images/shop/cjc-1295.webp',
     tile: { src: '/products/products/tiles/cjc-1295.webp' },
     gallery: [
@@ -974,9 +1018,8 @@ export const PRODUCTS: Product[] = [
     category: 'Cellular Metabolism Research',
     description:
       'Mitochondrial-derived peptide supplied as a reference material for in vitro cellular metabolism research.',
-    price: 'Price on enquiry',
-    priceValue: 0,
-    enquiryOnly: true,
+    price: '$140',
+    priceValue: 140,
     image: '/images/shop/mots-c.webp',
     tile: { src: '/products/products/tiles/mots-c.webp' },
     gallery: [
@@ -1009,9 +1052,8 @@ export const PRODUCTS: Product[] = [
     category: 'Growth Factor Research',
     description:
       'Growth-hormone-releasing factor analogue supplied as a reference peptide for in vitro endocrine research.',
-    price: 'Price on enquiry',
-    priceValue: 0,
-    enquiryOnly: true,
+    price: '$120',
+    priceValue: 120,
     image: '/images/shop/tesamorelin.webp',
     tile: { src: '/products/products/tiles/tesamorelin.webp' },
     gallery: [
@@ -1182,6 +1224,8 @@ export const TESTIMONIALS = [
     author: 'Marcus Lindgren',
     role: 'Laboratory Director, Stockholm',
     image: '/images/review/GLOW GHK-CU Carton and Pen-4.png',
+    // Sits higher in the frame than the other portraits.
+    focus: 'top',
   },
   {
     quote:

@@ -16,6 +16,8 @@ type Props = {
    * the header row instead, so paging lives next to the section title.
    */
   controls?: 'below' | 'header' | 'none';
+  /** Segmented progress line under the cards on phones; on with `header`. */
+  progress?: boolean;
   label: string;
   /**
    * Marks the rail for the site-wide scroll reveal (globals.css +
@@ -36,6 +38,7 @@ export default function Rail({
   className = '',
   itemClassName = '',
   controls = 'below',
+  progress = controls === 'header',
   label,
   reveal = false,
 }: Props) {
@@ -139,14 +142,38 @@ export default function Rail({
           : children}
       </div>
 
+      {progress && scrollable && (
+        <div aria-hidden className="mt-mdl flex items-center gap-md tablet:hidden">
+          <div className="flex flex-1 gap-xs">
+            {Array.from({ length: count }, (_, i) => (
+              <span
+                key={i}
+                className={`h-[3px] flex-1 rounded-pill transition-colors duration-200 ease-ag ${
+                  i === current ? 'bg-green' : 'bg-black/10'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="font-mono text-xs text-grey-500">
+            <span className="text-black">{pad(current + 1)}</span> / {pad(count)}
+          </span>
+        </div>
+      )}
+
       {showControls && (
-        <div className="mt-lg flex items-center justify-end gap-3xl tablet:mt-2xl">
+        <div className="mt-2xl hidden items-center justify-end gap-3xl tablet:flex">
+          {/* These appear from 768px, which is a touch screen as often as a
+              pointer one — an iPad Mini in portrait is exactly 768. The icon
+              is 24px, so the button was a 24px target; `size-[24px]` plus
+              `data-touch-target` keeps that exact box under a mouse and grows
+              it to 48px square on a coarse pointer (globals.css). */}
           <button
             type="button"
             onClick={() => page(-1)}
             disabled={atStart}
             aria-label={`Previous — ${label}`}
-            className="text-green transition-colors duration-200 ease-ag hover:text-green-light disabled:text-grey-100"
+            data-touch-target
+            className="inline-flex size-[24px] items-center justify-center text-green transition-colors duration-200 ease-ag hover:text-green-light disabled:text-grey-100"
           >
             <ChevronLeft />
           </button>
@@ -155,7 +182,8 @@ export default function Rail({
             onClick={() => page(1)}
             disabled={atEnd}
             aria-label={`Next — ${label}`}
-            className="text-green transition-colors duration-200 ease-ag hover:text-green-light disabled:text-grey-100"
+            data-touch-target
+            className="inline-flex size-[24px] items-center justify-center text-green transition-colors duration-200 ease-ag hover:text-green-light disabled:text-grey-100"
           >
             <ChevronRight />
           </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from '@/components/ui/Icons';
 
@@ -46,6 +46,33 @@ export default function ProductGallery({
     if (e.key === 'ArrowRight') go(active + 1);
   };
 
+  /**
+   * Swipe. The arrows are a pointer affordance and the thumbnails are small,
+   * so on a phone the photograph itself has to be the control — a gallery
+   * that only answers to 40px buttons reads as broken on touch.
+   *
+   * Tracked with pointer events rather than touch events so it costs one
+   * code path, and gated on `pointerType` so a mouse drag over the image
+   * (or a trackpad swipe) never pages it. 44px is far enough to rule out
+   * the jitter in a tap, and the gesture is dropped the moment it turns out
+   * to be more vertical than horizontal, leaving the page free to scroll.
+   */
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || e.pointerType === 'mouse') return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(e.clientY - start.y)) return;
+    go(active + (dx < 0 ? 1 : -1));
+  };
+
   return (
     <div>
       <div
@@ -54,7 +81,12 @@ export default function ProductGallery({
         aria-label={`${alt} images`}
         tabIndex={0}
         onKeyDown={onKey}
-        className={`group relative aspect-[4/3] overflow-hidden rounded-card border border-[color:var(--border-hair)] ${STAGE}`}
+        onPointerDown={count > 1 ? onPointerDown : undefined}
+        onPointerUp={count > 1 ? onPointerUp : undefined}
+        onPointerCancel={() => { swipe.current = null; }}
+        /* `pan-y pinch-zoom` hands vertical scrolling and zoom back to the
+           browser and keeps only the horizontal axis for the swipe above. */
+        className={`group relative aspect-square touch-pan-y touch-pinch-zoom overflow-hidden rounded-[20px] tablet:aspect-[4/3] tablet:rounded-card border border-[color:var(--border-hair)] ${STAGE}`}
       >
         <Image
           key={images[active]}
@@ -68,7 +100,7 @@ export default function ProductGallery({
         />
 
         {badge && (
-          <span className="absolute left-sm top-sm rounded-pill border border-[color:var(--border-soft)] bg-white/85 px-smd py-xs font-mono text-xxs uppercase tracking-label text-green backdrop-blur-sm tablet:left-md tablet:top-md">
+          <span className="absolute left-smd top-smd rounded-pill border border-[color:var(--border-soft)] bg-white/85 px-smd py-xs font-mono text-xxs uppercase tracking-label text-green backdrop-blur-sm tablet:left-md tablet:top-md">
             {badge}
           </span>
         )}
@@ -76,10 +108,11 @@ export default function ProductGallery({
         {count > 1 && (
           <>
             {/* Sits on the photograph now, not a pale stage — hence white. */}
-            <span className="absolute bottom-sm left-sm font-mono text-xxs uppercase tracking-label text-white/80 tablet:bottom-md tablet:left-md">
+            <span className="absolute bottom-smd left-smd font-mono text-xxs uppercase tracking-label text-white/80 max-tablet:rounded-pill max-tablet:bg-black/40 max-tablet:px-smd max-tablet:py-xs max-tablet:text-white tablet:bottom-md tablet:left-md">
               {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
             </span>
-            <div className="absolute bottom-sm right-sm flex gap-xs tablet:bottom-md tablet:right-md">
+            {/* Phones swipe or tap a thumbnail; the arrows would sit on the kit. */}
+            <div className="absolute bottom-sm right-sm hidden gap-xs tablet:flex tablet:bottom-md tablet:right-md">
               <button
                 type="button"
                 onClick={() => go(active - 1)}
@@ -112,7 +145,7 @@ export default function ProductGallery({
                 onClick={() => setActive(i)}
                 aria-label={`View image ${i + 1} of ${count}`}
                 aria-current={active === i}
-                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-smd border transition-colors duration-200 ease-ag tablet:w-[104px] ${STAGE} ${
+                className={`relative block aspect-square w-full overflow-hidden rounded-xl border tablet:aspect-[4/3] tablet:rounded-smd transition-colors duration-200 ease-ag tablet:w-[104px] ${STAGE} ${
                   active === i
                     ? 'border-green'
                     : 'border-[color:var(--border-hair)] hover:border-grey-500'

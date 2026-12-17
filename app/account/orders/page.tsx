@@ -60,6 +60,7 @@ export default function MyOrdersPage() {
         </div>
         <button
           onClick={logout}
+          data-tap
           className="underline-offset-4 hover:underline text-[13px] font-medium text-grey-500 hover:text-black"
         >
           Sign out
@@ -88,6 +89,7 @@ export default function MyOrdersPage() {
                 <div className="min-w-0">
                   <Link
                     href={`/account/track?order=${encodeURIComponent(orderNumber)}`}
+                    data-tap
                     className="underline-offset-4 hover:underline font-mono text-[13px] font-medium tracking-wide text-black"
                   >
                     {orderNumber}

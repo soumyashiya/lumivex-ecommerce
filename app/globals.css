@@ -33,6 +33,8 @@
   --bar-h: 52px;
   --header-h: 64px;
   --chrome-h: calc(var(--bar-h) + var(--header-h));
+  /* Height of the phone action bar (BottomBar) while it shows. */
+  --dock-h: 0px;
 }
 
 @media (min-width: 1024px) {
@@ -92,6 +94,45 @@
   @media (hover: none) and (pointer: coarse) {
     [data-touch-target] {
       min-height: 48px;
+    }
+    /* Round icon buttons grow in both directions, or they turn oval. */
+    [data-touch-target][class*='size-['] {
+      min-width: 48px;
+    }
+
+    /* Standalone text links — "Sign up", "Continue shopping", a footer
+       column, an email address. `min-height` alone does nothing to them,
+       because it does not apply to a non-replaced inline box, so this also
+       promotes them to inline-flex. `inline-flex` rather than `flex` so the
+       link still hugs its own text instead of ruling across the column.
+       Scoped to coarse pointers, so the desktop line box is untouched.
+       Only ever put this on a link that stands on its own line; on one set
+       inside a sentence it would break the text flow.
+
+       Both selectors carry a second attribute so they outweigh a bare
+       Tailwind utility. Without that, a link that sheds its phone sizing
+       higher up — the footer columns are `flex min-h-[44px]` on a phone and
+       `tablet:inline tablet:min-h-0` above it — would have both properties
+       overridden on source order, since utilities are emitted after base,
+       and the tablet-sized touch target would quietly vanish. `[class]`
+       alone is enough to win and matches every element worth tagging.
+
+       The `flex` rule puts a link that was already a flex row back to one
+       rather than leaving it inline-flex; `~=` matches the whole `flex`
+       token, so `inline-flex` is deliberately not caught by it. */
+    [data-tap][class] {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    [data-tap][class~='flex'] {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 767px) {
+    :root:has([data-dock='true']) {
+      --dock-h: 73px;
     }
   }
 
@@ -165,20 +206,26 @@
   .container-ag {
     @apply w-full px-lg tablet:px-[56px] min-[1680px]:px-[120px];
   }
+  /* The header is the one strip whose contents cannot wrap or scroll — the
+     toggle, wordmark and cart all have to sit on one line. Below 360px (the
+     Galaxy Z Fold cover screen and the oldest small Androids) the 24px gutter
+     costs more than the bar can spare, so it drops to 16px there. No rail
+     bleeds out of this container, so narrowing it cannot desynchronise one;
+     `.container-ag` deliberately keeps 24px for that reason. */
   .container-header {
-    @apply w-full px-lg tablet:px-[56px] min-[1680px]:px-[120px];
+    @apply w-full px-md tablet:px-[56px] min-[1680px]:px-[120px] min-[360px]:px-lg;
   }
   .container-narrow {
     @apply mx-auto w-full max-w-container px-lg tablet:px-[56px] desktop:px-[64px];
   }
 
-  /* Section rhythm. Standard runs 64 → 96 → 136px; the emphasis variant used
-     for the evidence and endorsement blocks runs 80 → 120 → 168px. */
+  /* Section rhythm. Standard runs 48 → 96 → 136px; the emphasis variant used
+     for the evidence and endorsement blocks runs 64 → 120 → 168px. */
   .section-y {
-    @apply py-[64px] tablet:py-[96px] desktop:py-[136px];
+    @apply py-[48px] tablet:py-[96px] desktop:py-[136px];
   }
   .section-y-lg {
-    @apply py-[80px] tablet:py-[120px] desktop:py-[168px];
+    @apply py-[64px] tablet:py-[120px] desktop:py-[168px];
   }
   .section-y-sm {
     @apply py-[40px] tablet:py-[56px] desktop:py-[80px];
@@ -198,6 +245,34 @@
   main > section[class~='bg-white'] + section[class~='bg-white'],
   main > section[class~='bg-off-white'] + section[class~='bg-off-white'] {
     border-top: 1px solid var(--border-soft);
+  }
+
+  /* --- Narrow-width tables -------------------------------------------- */
+
+  /* A table is the one block that genuinely cannot reflow: its columns are a
+     grid, and squeezing them past their min-content either clips the figures
+     or pushes the row off the page. Wrapping one in `.table-scroll` lets it
+     keep its own width and scroll sideways inside the column instead — the
+     table is untouched, so every width at or above its natural size renders
+     exactly as before and only the narrowest screens ever scroll.
+     `overscroll-contain` keeps that swipe from chaining to the page. */
+  .table-scroll {
+    @apply -mx-lg overflow-x-auto px-lg tablet:mx-0 tablet:overflow-visible tablet:px-0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .table-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* Inside a padded panel the bleed would punch through the panel's own
+     inset, so this variant scrolls in place. */
+  .table-scroll-inset {
+    @apply overflow-x-auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .table-scroll-inset::-webkit-scrollbar {
+    display: none;
   }
 
   /* --- Type ---------------------------------------------------------- */

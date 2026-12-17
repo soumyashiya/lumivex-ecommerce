@@ -2,6 +2,7 @@ import AnnounceBar from '@/components/sections/AnnounceBar';
 import Navigation from '@/components/sections/Navigation';
 import Hero from '@/components/sections/Hero';
 import TrustStrip from '@/components/sections/TrustStrip';
+import MobileIntro from '@/components/sections/MobileIntro';
 import ShopByLine from '@/components/sections/ShopByLine';
 import Products from '@/components/sections/Products';
 import Programme from '@/components/sections/Programme';
@@ -22,6 +23,7 @@ export default function Home() {
       <main className="pt-[calc(var(--bar-h)+var(--header-h)+env(safe-area-inset-top))]">
         <Hero />
         <TrustStrip />
+        <MobileIntro />
         <ShopByLine />
         <Products />
         <Programme />

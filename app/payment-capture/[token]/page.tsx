@@ -512,7 +512,7 @@ function PromoCodeRow({
             }}
             placeholder="Enter code"
             autoComplete="off"
-            className="mt-3 w-full border-b border-[color:var(--border-soft)] bg-transparent pb-2 text-[15px] uppercase tracking-[0.01em] text-black outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-grey-500 focus:border-green"
+            className="mt-3 w-full border-b border-[color:var(--border-soft)] bg-transparent pb-2 text-base uppercase tracking-[0.01em] text-black outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-grey-500 focus:border-green"
           />
         </div>
         <button

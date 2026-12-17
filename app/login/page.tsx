@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { AuthField, AuthShell, FieldGroup, FormError } from '@/components/account/AuthForm';
 
 export default function LoginPage() {
   return (
@@ -42,69 +43,54 @@ function LoginForm() {
   };
 
   return (
-    <div className="container-ag flex min-h-[60vh] items-center justify-center section-y">
-      <div className="w-full max-w-md">
-        
-        <h1 className="text-h2 text-black">
-          Sign in
-        </h1>
-        <p className="mt-3 text-sm text-grey-500">
-          Sign in to track your orders.
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-8 space-y-5">
-          <label className="flex flex-col gap-2">
-            <span className="label-mono">
-              Email address
-            </span>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="field"
-            />
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="label-mono">
-              Password
-            </span>
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="field"
-            />
-          </label>
-
-          {error && (
-            <p className="rounded-card border border-danger/30 bg-danger-bg px-md py-smd text-sm text-black">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary btn-lg w-full"
-          >
-            {loading ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-
+    <AuthShell
+      active="login"
+      next={next}
+      title="Sign in"
+      intro="Sign in to track your orders."
+      alternative={
         <p className="mt-6 text-center text-[13px] text-grey-500">
           No account?{' '}
           <Link
             href={`/register?next=${encodeURIComponent(next)}`}
+            data-tap
             className="underline-offset-4 hover:underline font-medium text-black"
           >
             Create one
           </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      <form onSubmit={onSubmit} className="mt-md space-y-5 tablet:mt-8">
+        <FieldGroup>
+          <AuthField
+            label="Email address"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <AuthField
+            label="Password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </FieldGroup>
+
+        {error && <FormError>{error}</FormError>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn btn-primary btn-lg w-full"
+        >
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

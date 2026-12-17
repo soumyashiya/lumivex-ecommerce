@@ -18,12 +18,19 @@ export default function Footer() {
           {FOOTER_COLUMNS.map((col, i) => (
             <nav key={col.heading} aria-label={col.heading} data-reveal className={revealDelay(i)}>
               <h2 className="text-md font-medium text-white">{col.heading}</h2>
-              <ul className="mt-smd space-y-sm">
+              <ul className="mt-xs tablet:mt-smd tablet:space-y-sm">
                 {col.links.map((link) => (
                   <li key={link.href + link.label}>
+                    {/* The 44px row is dropped from tablet up, where the
+                        columns go three-across and the links read as a list
+                        rather than a stack of rows. `data-tap` puts the
+                        comfortable height back on any touch screen in that
+                        range — iPad Mini portrait is 768px — without
+                        touching the pointer layout. */}
                     <Link
                       href={link.href}
-                      className="text-base text-white/80 transition-colors duration-200 ease-ag hover:text-white"
+                      data-tap
+                      className="flex min-h-[44px] items-center text-base tablet:inline tablet:min-h-0 text-white/80 transition-colors duration-200 ease-ag hover:text-white"
                     >
                       {link.label}
                     </Link>

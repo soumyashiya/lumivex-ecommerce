@@ -166,7 +166,7 @@ export default function Newsletter({
           type="submit"
           disabled={status === 'sending' || !consent}
           aria-label="Subscribe"
-          className={`absolute right-xs top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-pill transition-colors duration-200 ease-ag disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`absolute right-xs top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-pill transition-colors duration-200 ease-ag disabled:cursor-not-allowed disabled:opacity-40 ${
             dark
               ? 'text-white hover:bg-white/15'
               : 'text-green hover:bg-grey-25'

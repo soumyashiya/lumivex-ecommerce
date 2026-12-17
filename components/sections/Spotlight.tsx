@@ -35,8 +35,9 @@ const ICONS: Record<IconKey, ReactNode> = {
 
 /**
  * Single-kit spotlight: the product sits at the centre of a soft stage with
- * four documented facts arranged around it. On mobile the facts stack under
- * the image. Figures are interpolated from the product's third-party report.
+ * four documented facts arranged around it. Phones read left-aligned like the
+ * sections around it: copy, a panel holding the kit with its price and button,
+ * then the facts as one ruled list. Figures are interpolated from the product's third-party report.
  *
  * Rendered inside the "Most ordered" section (between the card rail and the
  * feature banner), so it carries no section wrapper or container of its own.
@@ -57,14 +58,16 @@ export default function Spotlight({ className = '' }: { className?: string }) {
   return (
     <div id="spotlight" className={className}>
       <div>
-        <header className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <span className="rounded-sm bg-cool-100 px-sm py-xxs text-xs uppercase text-black">
+        <header className="mx-auto flex max-w-[760px] flex-col items-start tablet:items-center tablet:text-center">
+          <p className="label-mono tablet:hidden">{SPOTLIGHT.eyebrow}</p>
+          <span className="hidden rounded-sm bg-cool-100 px-sm py-xxs text-xs uppercase text-black tablet:inline">
             {SPOTLIGHT.eyebrow}
           </span>
-          <h2 className="mt-md text-h2 text-black">{SPOTLIGHT.heading}</h2>
+          <h2 className="mt-smd text-balance text-h2 text-black tablet:mt-md tablet:text-wrap">{SPOTLIGHT.heading}</h2>
           <p className="mt-md max-w-[48ch] text-base text-cool-600">{SPOTLIGHT.intro}</p>
-          {/* Shoppable: price and a direct route to the product page. */}
-          <div className="mt-lg flex flex-wrap items-center justify-center gap-md">
+          {/* Shoppable: price and a direct route to the product page. Phones
+              carry the same pair in the panel under the kit. */}
+          <div className="mt-lg hidden flex-wrap items-center justify-center gap-md tablet:flex">
             {product.priceValue > 0 && (
               <span className="text-lg text-black">{product.price}</span>
             )}
@@ -74,12 +77,28 @@ export default function Spotlight({ className = '' }: { className?: string }) {
           </div>
         </header>
 
-        <div className="relative mx-auto mt-xl max-w-[1200px] desktop:mt-lg">
-          <Stage src={SPOTLIGHT.image} />
+        <div className="relative mx-auto mt-lg max-w-[1200px] tablet:mt-xl desktop:mt-lg">
+          <div className="overflow-hidden rounded-card-round border border-[color:var(--border-soft)] bg-cool-50 tablet:contents">
+            <div className="px-md py-lg tablet:contents">
+              <Stage src={SPOTLIGHT.image} />
+            </div>
+            <div className="flex items-center justify-between gap-smd border-t border-[color:var(--border-soft)] bg-white p-smd min-[360px]:p-md tablet:hidden">
+              {product.priceValue > 0 && (
+                <span className="text-lg text-black">{product.price}</span>
+              )}
+              <ButtonLink
+                href={`/product/${product.slug}`}
+                arrow
+                className="whitespace-nowrap max-tablet:px-md max-[359px]:text-sm"
+              >
+                Shop {product.name}
+              </ButtonLink>
+            </div>
+          </div>
 
           {/* No negative pull below desktop: the cut-out fills its box to the
               bottom edge, so overlapping it would clip the kit itself. */}
-          <div className="relative z-10 mt-md grid gap-md tablet:grid-cols-2 desktop:mt-0 desktop:min-h-[680px] desktop:grid-cols-[300px_1fr_300px] desktop:gap-0">
+          <div className="relative z-10 mt-smd grid tablet:mt-md tablet:grid-cols-2 tablet:gap-md desktop:mt-0 desktop:min-h-[680px] desktop:grid-cols-[300px_1fr_300px] desktop:gap-0">
             <div className="contents desktop:flex desktop:flex-col desktop:justify-between desktop:pb-3xl desktop:pt-2xl">
               <Point icon={a.icon} title={a.title} body={fill(a.body)} />
               <Point
@@ -123,7 +142,9 @@ function Stage({ src }: { src: string }) {
     >
       {/* The wash stays put while the kit moves over it — the object reading
           as loose from its own glow is most of the depth cue. */}
-      <div className="absolute inset-[-12%] rounded-full bg-[radial-gradient(closest-side,#e8e9ea_0%,#eff0f1_55%,rgba(244,244,244,0)_100%)]" />
+      {/* It bleeds sideways only where there is room: below 1280px the stage is nearly
+          as wide as the page, and a wider wash would widen the document. */}
+      <div className="absolute inset-x-0 inset-y-[-12%] rounded-full xl:inset-x-[-12%] bg-[radial-gradient(closest-side,#e8e9ea_0%,#eff0f1_55%,rgba(244,244,244,0)_100%)]" />
       <div className="float-3d absolute inset-0">
         <Image
           src={src}
@@ -150,9 +171,9 @@ function Point({
 }) {
   return (
     <article
-      className={`rounded-card-round border border-white/70 bg-cool-50/75 p-md backdrop-blur-xl tablet:p-mdl ${className}`}
+      className={`flex gap-md border-b border-[color:var(--border-hair)] py-mdl tablet:block tablet:rounded-card-round tablet:border tablet:border-white/70 tablet:bg-cool-50/75 tablet:p-mdl tablet:backdrop-blur-xl ${className}`}
     >
-      <span className="flex size-[36px] items-center justify-center rounded-smd bg-cool-100 text-cool-600">
+      <span className="flex size-[36px] shrink-0 items-center justify-center rounded-smd bg-mint text-green tablet:bg-cool-100 tablet:text-cool-600">
         <svg
           width={18}
           height={18}
@@ -166,10 +187,10 @@ function Point({
           {ICONS[icon]}
         </svg>
       </span>
-      <h3 className="mt-md text-lg leading-tight text-black desktop:mt-lg">
-        {title}
-      </h3>
-      <p className="mt-sm text-sm text-cool-600">{body}</p>
+      <div className="min-w-0 tablet:mt-md desktop:mt-lg">
+        <h3 className="text-lg leading-tight text-black">{title}</h3>
+        <p className="mt-xs text-sm text-cool-600 tablet:mt-sm">{body}</p>
+      </div>
     </article>
   );
 }

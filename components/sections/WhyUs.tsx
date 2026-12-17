@@ -1,9 +1,13 @@
 import Image from 'next/image';
 import { QUALITY_CHECKS } from '@/lib/data';
 import Accordion from '@/components/ui/Accordion';
+import { Certificate, Flask, Search, ShieldCheck, Snowflake } from '@/components/ui/Icons';
 import { revealDelay } from '@/components/ui/reveal';
 
 const IMAGE = '/images/testfirst.png';
+
+/** One per entry in QUALITY_CHECKS, in order. Phones only. */
+const CHECK_ICONS = [Flask, Certificate, ShieldCheck, Snowflake, Search];
 
 /**
  * Quality commitments: a ticked accordion on the left, a full-bleed image
@@ -17,7 +21,8 @@ const IMAGE = '/images/testfirst.png';
  * No JavaScript, and nothing moves for reduced-motion users beyond normal
  * scrolling.
  *
- * Below desktop the image simply stacks under the copy.
+ * On tablets the image simply stacks under the copy. On phones it sits between
+ * the intro and the checks, as a rounded card the checks panel overlaps.
  */
 export default function WhyUs() {
   return (
@@ -37,20 +42,44 @@ export default function WhyUs() {
               every figure on a label has a certificate you can check.
             </p>
 
+            <div
+              data-reveal
+              className="relative mt-lg aspect-[6/7] overflow-hidden rounded-[20px] bg-stone tablet:hidden"
+            >
+              <Image
+                src={IMAGE}
+                alt=""
+                fill
+                sizes="(max-width: 767px) 100vw, 1px"
+                className="object-cover object-[50%_56%]"
+              />
+            </div>
+
             {/* Wrapper carries the reveal so the accordion keeps owning its
                 own open/close animation. The top margin moves here too — left
                 on the accordion it would collapse through the wrapper. */}
-            <div data-reveal className={`mt-xl ${revealDelay(2)}`}>
+            <div
+              data-reveal
+              className={`relative mt-xl max-tablet:mx-smd max-tablet:-mt-lg max-tablet:rounded-[20px] max-tablet:border max-tablet:border-[color:var(--border-soft)] max-tablet:bg-shell max-tablet:px-md max-tablet:py-xs ${revealDelay(2)}`}
+            >
               <Accordion
-                items={QUALITY_CHECKS.map((c) => ({ title: c.title, body: c.text }))}
+                items={QUALITY_CHECKS.map((c, i) => {
+                  const Icon = CHECK_ICONS[i];
+                  return {
+                    title: c.title,
+                    body: c.text,
+                    icon: Icon && <Icon size={20} />,
+                  };
+                })}
                 checkmarks
+                className="max-tablet:border-t-0 max-tablet:[&>*:last-child]:border-b-0"
               />
             </div>
           </div>
         </div>
 
-        {/* Mobile / tablet: ordinary stacked image */}
-        <div data-reveal className="relative aspect-[4/5] bg-stone desktop:hidden">
+        {/* Tablet: ordinary stacked image */}
+        <div data-reveal className="relative hidden aspect-[4/5] bg-stone tablet:block desktop:hidden">
           <Image
             src={IMAGE}
             alt=""

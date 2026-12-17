@@ -199,7 +199,7 @@ export default function CheckoutView() {
         <button
           type="button"
           onClick={() => router.push('/cart')}
-          className="block font-mono text-xs uppercase tracking-label text-grey-500 transition-colors duration-200 ease-ag hover:text-green"
+          className="-my-smd block py-smd font-mono text-xs uppercase tracking-label text-grey-500 transition-colors duration-200 ease-ag hover:text-green"
         >
           ← Back to cart
         </button>
@@ -259,7 +259,7 @@ export default function CheckoutView() {
 
         {/* Summary */}
         <div className="lg:col-span-5">
-          <div className="rounded-smd bg-off-white p-8 md:p-10 lg:sticky lg:top-24">
+          <div className="rounded-smd bg-off-white p-lg md:p-10 lg:sticky lg:top-24">
             <h2 className="text-[11px] uppercase tracking-label text-grey-500">
               Order Summary
             </h2>
@@ -267,22 +267,29 @@ export default function CheckoutView() {
             <ul className="mt-6 space-y-4 border-b border-[color:var(--border-soft)] pb-6">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4">
-                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-[#eef1f4]">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
+                  {/* The count badge sits proud of the thumbnail's top-right
+                      corner, so it cannot live inside the box that clips the
+                      image to its radius — it was being sliced on every
+                      screen. The clip now wraps only the image; the badge is
+                      a sibling positioned against the same outer box. */}
+                  <div className="relative h-14 w-14 shrink-0">
+                    <span className="absolute inset-0 overflow-hidden rounded-sm bg-[#eef1f4]">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="56px"
+                        className="object-contain p-xxs"
+                      />
+                    </span>
                     <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-pill bg-green px-1 text-[10px] font-semibold text-white">
                       {item.qty}
                     </span>
                   </div>
-                  <span className="flex-1 text-[13px] text-grey-700">
+                  <span className="min-w-0 flex-1 text-[13px] text-grey-700">
                     {item.name}
                   </span>
-                  <span className="text-[13px] font-medium text-black">
+                  <span className="shrink-0 whitespace-nowrap text-[13px] font-medium text-black">
                     {formatPrice(item.price * item.qty)}
                   </span>
                 </li>
@@ -292,8 +299,8 @@ export default function CheckoutView() {
             {/* Promo code */}
             <div className="mt-6 border-b border-[color:var(--border-soft)] pb-6">
               {appliedPromo ? (
-                <div className="flex items-center justify-between gap-3 rounded-sm border border-green bg-mint px-4 py-3">
-                  <span className="flex items-center gap-2 text-[13px] font-medium text-black">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-sm border border-green bg-mint px-4 py-3">
+                  <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-black">
                     <svg
                       viewBox="0 0 24 24"
                       className="h-4 w-4 text-green"
@@ -311,6 +318,7 @@ export default function CheckoutView() {
                   <button
                     type="button"
                     onClick={removePromo}
+                    data-tap
                     className="underline-offset-4 hover:underline text-[12px] font-medium text-grey-500 hover:text-black"
                   >
                     Remove
@@ -333,7 +341,7 @@ export default function CheckoutView() {
                       }}
                       placeholder="Promo code"
                       aria-label="Promo code"
-                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-sm uppercase tracking-wide text-black outline-none transition-colors placeholder:normal-case placeholder:tracking-normal placeholder:text-grey-500 focus:border-green"
+                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-base uppercase tracking-wide text-black outline-none transition-colors placeholder:normal-case placeholder:tracking-normal placeholder:text-grey-500 focus:border-green"
                     />
                     <button
                       type="button"
@@ -450,7 +458,7 @@ export default function CheckoutView() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-md overflow-hidden rounded-[14px] bg-white p-8 text-center shadow-[0_40px_120px_-30px_rgba(28,26,23,0.6)] md:p-10"
+              className="relative max-h-[calc(100dvh-40px)] w-full max-w-md overflow-y-auto rounded-[14px] bg-white p-6 text-center shadow-[0_40px_120px_-30px_rgba(28,26,23,0.6)] sm:p-8 md:p-10"
             >
               <motion.div
                 initial={{ scale: 0.5, opacity: 0 }}
@@ -484,16 +492,19 @@ export default function CheckoutView() {
                 screenshot.
               </p>
 
-              <div className="mt-6 flex items-center justify-between gap-4 rounded-card bg-off-white px-5 py-4 text-left">
-                <div>
+              {/* An order reference is a long unbroken token; beside the
+                  total it outran the card on a 320px screen. It wraps to its
+                  own line there and sits back alongside from 360px. */}
+              <div className="mt-6 flex flex-col gap-2 rounded-card bg-off-white px-5 py-4 text-left min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between min-[360px]:gap-4">
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase tracking-wider text-grey-500">
                     Order reference
                   </p>
-                  <p className="mt-0.5 font-medium tracking-wide text-black">
+                  <p className="mt-0.5 break-words font-medium tracking-wide text-black">
                     {orderRef}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-left min-[360px]:text-right">
                   <p className="text-[10px] uppercase tracking-wider text-grey-500">
                     Total
                   </p>
@@ -572,7 +583,7 @@ function Field({
         type={type}
         placeholder={placeholder}
         required={!optional}
-        className="rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-sm text-black outline-none transition-colors placeholder:text-grey-500 focus:border-green"
+        className="rounded-sm border border-[color:var(--border-soft)] bg-white px-4 py-3 text-base text-black outline-none transition-colors placeholder:text-grey-500 focus:border-green"
       />
     </label>
   );

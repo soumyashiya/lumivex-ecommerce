@@ -6,6 +6,8 @@ import { Check, Minus, Plus } from './Icons';
 export type AccordionItem = {
   title: string;
   body: ReactNode;
+  /** Phones only: shown on a round tint, in place of the tick if there is one. */
+  icon?: ReactNode;
 };
 
 type Props = {
@@ -50,8 +52,21 @@ export default function Accordion({
                 onClick={() => setOpen(isOpen ? -1 : i)}
                 className="flex w-full items-center gap-smd py-md text-left tablet:py-mdl"
               >
+                {item.icon && (
+                  <span
+                    aria-hidden
+                    className={`flex size-[40px] shrink-0 items-center justify-center rounded-pill transition-colors duration-200 ease-ag tablet:hidden ${
+                      isOpen ? 'bg-green text-white' : 'bg-sand text-green'
+                    }`}
+                  >
+                    {item.icon}
+                  </span>
+                )}
                 {checkmarks && (
-                  <Check size={20} className="shrink-0 text-green" />
+                  <Check
+                    size={20}
+                    className={`shrink-0 text-green ${item.icon ? 'hidden tablet:block' : ''}`}
+                  />
                 )}
                 <span
                   className={`flex-1 ${
@@ -78,7 +93,11 @@ export default function Accordion({
               <div>
                 <div
                   className={`max-w-prose pb-md text-base text-grey-700 ${
-                    checkmarks ? 'pl-[32px]' : ''
+                    checkmarks
+                      ? item.icon
+                        ? 'pl-[52px] tablet:pl-[32px]'
+                        : 'pl-[32px]'
+                      : ''
                   }`}
                 >
                   {item.body}

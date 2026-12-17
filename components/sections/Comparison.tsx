@@ -38,7 +38,14 @@ export default function Comparison() {
               Compare every kit at a glance
             </h2>
 
-            <table className="mt-xl w-full border-collapse text-left desktop:mt-2xl">
+            {/* Four columns, three of them a fixed width, so the research-line
+                names are the only thing that can give — and below ~300px
+                there is nothing left to give. The wrapper lets the table hold
+                its natural width and scroll inside the column on the very
+                narrowest screens; from tablet up it is inert and the table
+                lays out exactly as before. */}
+            <div className="table-scroll mt-xl desktop:mt-2xl">
+            <table className="w-full border-collapse text-left">
               <caption className="sr-only">
                 Every Lumivex line, whether its batch carries a published
                 Janoshik report, the content that report verified, and the
@@ -49,11 +56,15 @@ export default function Comparison() {
                   <th scope="col" className="py-smd pr-sm text-sm font-medium text-black tablet:text-base">
                     Research line
                   </th>
-                  <th scope="col" className="w-[88px] py-smd text-center tablet:w-[104px]">
-                    <Logo size="sm" className="text-black" />
-                    <span className="sr-only">Janoshik assayed</span>
+                  <th scope="col" className="w-[64px] py-smd text-center text-sm font-medium text-black tablet:w-[104px]">
+                    {/* The wordmark is too wide for a phone column. */}
+                    <span className="tablet:hidden">Assayed</span>
+                    <span className="hidden tablet:block">
+                      <Logo size="sm" className="text-black" />
+                      <span className="sr-only">Janoshik assayed</span>
+                    </span>
                   </th>
-                  <th scope="col" className="w-[96px] py-smd text-center text-sm font-medium leading-tight text-black tablet:w-[120px] tablet:text-base">
+                  <th scope="col" className="w-[72px] py-smd text-center text-sm font-medium leading-tight text-black tablet:w-[120px] tablet:text-base">
                     Verified
                     <br />
                     content
@@ -99,12 +110,13 @@ export default function Comparison() {
                     {assayed} of {PRODUCTS.length}
                   </td>
                   <td />
-                  <td className="whitespace-nowrap py-smd text-right text-sm font-medium text-black tablet:text-base">
+                  <td className="py-smd tablet:whitespace-nowrap text-right text-sm font-medium text-black tablet:text-base">
                     From ${from}
                   </td>
                 </tr>
               </tfoot>
             </table>
+            </div>
 
             <p className="mt-lg max-w-prose font-mono text-xs uppercase leading-5 tracking-label text-grey-500">
               Verified content is the total assayed mass reported by Janoshik

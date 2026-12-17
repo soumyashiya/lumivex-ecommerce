@@ -38,17 +38,17 @@ export default function ShopPage() {
       />
       <ShopHeader />
       <main className="bg-white">
-        <section className="section-y">
+        <section className="section-y max-tablet:bg-shell max-tablet:pt-lg">
           <div className="container-ag">
             <h1 className="max-w-[16ch] text-h2 text-black">
               The catalogue
             </h1>
-            <p className="mt-lg max-w-[62ch] text-base text-grey-700 tablet:text-md">
-              Six research formulations, each supplied in a sealed fixed-volume
+            <p className="mt-sm max-w-[62ch] text-[15px] leading-[22px] text-grey-700 tablet:mt-lg tablet:text-md">
+              {PRODUCTS.length} research formulations, each supplied in a sealed fixed-volume
               device with the assay report for its own batch.
             </p>
 
-            <div className="mt-lg tablet:mt-xl">
+            <div className="mt-mdl tablet:mt-xl">
               <Suspense
                 fallback={
                   <p className="label-mono">Loading the catalogue…</p>
