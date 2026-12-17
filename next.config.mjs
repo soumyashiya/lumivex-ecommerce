@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Dev only: lets a phone on the same Wi-Fi open http://<this-pc>:4100. Next
+  // otherwise refuses its dev connection and the page never becomes
+  // interactive there (no video, no menu). Private network ranges only.
+  allowedDevOrigins: [
+    '192.168.*.*',
+    '10.*.*.*',
+    ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`),
+  ],
   // `turbopack.root` used to be widened two directories to reach the VPS's
   // shared-email/, which sat outside this repo. That module now lives in
   // lib/email/, so the default root resolves it — and the override is gone

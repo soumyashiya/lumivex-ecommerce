@@ -93,7 +93,7 @@ export default function ShopGrid() {
       className="max-tablet:grid max-tablet:grid-cols-[minmax(0,1fr)_auto] max-tablet:items-center max-tablet:gap-x-sm"
     >
       {/* Line filters */}
-      <div className="rail sticky top-[calc(var(--chrome-h)+env(safe-area-inset-top))] z-20 order-3 col-span-2 -mx-lg scroll-pl-lg gap-sm bg-shell px-lg py-smd tablet:order-none tablet:static tablet:z-auto tablet:bg-transparent tablet:py-0 tablet:-mx-[56px] tablet:scroll-pl-[56px] tablet:px-[56px] min-[1680px]:-mx-[120px] min-[1680px]:scroll-pl-[120px] min-[1680px]:px-[120px]">
+      <div className="rail sticky top-[var(--chrome-h)] z-20 order-3 col-span-2 -mx-lg scroll-pl-lg gap-sm bg-shell px-lg py-smd tablet:order-none tablet:static tablet:z-auto tablet:bg-transparent tablet:py-0 tablet:-mx-[56px] tablet:scroll-pl-[56px] tablet:px-[56px] min-[1680px]:-mx-[120px] min-[1680px]:scroll-pl-[120px] min-[1680px]:px-[120px]">
         {lines.map((l) => (
           <button
             key={l.slug}

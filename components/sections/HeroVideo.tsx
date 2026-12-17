@@ -3,10 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import HeroControls from '@/components/sections/HeroControls';
 
+/** Upright phones get the portrait cut; a phone on its side is wide enough for
+ *  the landscape one. */
+const WIDE = '(min-width: 768px), (orientation: landscape)';
+
 type Props = {
   src: string;
-  /** Portrait cut for phones (below 768px). Only one of the two is fetched. */
+  /** Portrait cut for upright phones. Only one of the two is fetched. */
   srcMobile?: string;
+  /** First frame of each cut, shown until the clip can play. */
+  poster?: string;
+  posterMobile?: string;
   className?: string;
   /** False while the slide is off-screen, so idle slides don't decode. */
   active?: boolean;
@@ -31,6 +38,8 @@ type Props = {
 export default function HeroVideo({
   src,
   srcMobile,
+  poster,
+  posterMobile,
   className,
   active = true,
   tintUntil,
@@ -78,11 +87,11 @@ export default function HeroVideo({
     return () => query.removeEventListener('change', apply);
   }, [phoneControls]);
 
-  // Browsers pick a <source> once, so crossing the phone breakpoint (rotating,
-  // resizing) has to ask for the choice to be made again.
+  // Browsers pick a <source> once, so rotating the phone or resizing has to
+  // ask for the choice to be made again.
   useEffect(() => {
     if (!srcMobile) return;
-    const query = window.matchMedia('(max-width: 767px)');
+    const query = window.matchMedia(WIDE);
     const swap = () => {
       const video = ref.current;
       if (!video) return;
@@ -103,13 +112,16 @@ export default function HeroVideo({
       const video = ref.current;
       setReduced(query.matches);
       if (!video) return;
+      // iOS only lets a clip start unasked when it is muted, and the attribute
+      // from the server markup isn't always applied to the property.
+      video.muted = true;
 
       if (query.matches || !active) {
         video.pause();
         if (query.matches) video.currentTime = 0;
       } else {
-        // Rejected play() just leaves the first frame showing, which is a fine
-        // resting state — nothing to recover from.
+        // Rejected play() (iOS Low Power Mode, for one) leaves the still
+        // showing, which is a fine resting state — nothing to recover from.
         void video.play().catch(() => {});
       }
     };
@@ -121,9 +133,23 @@ export default function HeroVideo({
 
   return (
     <>
+      {/* iPhones draw nothing for a clip that hasn't started, so a still of the
+          first frame sits behind it. */}
+      {poster && (
+        <picture>
+          {posterMobile && <source srcSet={poster} media={WIDE} />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={posterMobile ?? poster}
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
+      )}
       <video
         ref={ref}
-        className={className}
+        className={`relative ${className ?? ''}`}
         muted
         loop
         playsInline
@@ -140,7 +166,7 @@ export default function HeroVideo({
         <source
           src={src}
           type="video/mp4"
-          media={srcMobile ? '(min-width: 768px)' : undefined}
+          media={srcMobile ? WIDE : undefined}
         />
         {srcMobile && <source src={srcMobile} type="video/mp4" />}
       </video>

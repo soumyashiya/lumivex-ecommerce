@@ -29,10 +29,19 @@
   --ease-ag: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Fixed chrome — notice bar + header, measured off the reference site.
-     Mobile: 52 + 64. Desktop: 34 + 90. Anchored sections clear it. */
+     Mobile: 52 + 64. Desktop: 34 + 90. Anchored sections clear it.
+
+     The safe-area inset belongs in this total. The header is pinned at
+     `top: var(--bar-h) + env(safe-area-inset-top)`, so on a phone with a
+     notch or Dynamic Island the chrome genuinely ends an inset lower than
+     the two heights alone suggest — around 59px on a current iPhone. Left
+     out, every offset taken from this (anchor scroll-margin, the sticky
+     panels, the hero's height budget) lands that far under the header, and
+     the error is invisible in a desktop browser because `env()` is 0 there.
+     Counted once here so no caller has to remember to add it. */
   --bar-h: 52px;
   --header-h: 64px;
-  --chrome-h: calc(var(--bar-h) + var(--header-h));
+  --chrome-h: calc(var(--bar-h) + var(--header-h) + env(safe-area-inset-top));
   /* Height of the phone action bar (BottomBar) while it shows. */
   --dock-h: 0px;
 }
@@ -245,6 +254,57 @@
   main > section[class~='bg-white'] + section[class~='bg-white'],
   main > section[class~='bg-off-white'] + section[class~='bg-off-white'] {
     border-top: 1px solid var(--border-soft);
+  }
+
+  /* --- Hero player ----------------------------------------------------- */
+
+  /* The phone hero plays a 3:4 cut of the clip, and the panel holds that
+     ratio at every size so `object-cover` has nothing to trim.
+
+     The budget is the viewport under the fixed chrome, less the room the
+     button row and the research notice need below the player. Height is
+     capped to it; width is capped to the same budget expressed as a 3:4
+     width, which is what keeps the ratio true. On a phone tall enough for
+     3:4 — most of them — the cap is wider than the screen, `w-full` wins and
+     the panel is edge to edge exactly as before. Only where the budget
+     cannot seat a full-width 3:4 does the panel narrow and centre, instead
+     of staying full width and having cover eat the top and bottom of the
+     frame.
+
+     An upright phone therefore gets no height cap at all: the panel runs the
+     full width of the screen and takes whatever height 3:4 asks for, so the
+     frame is never trimmed and never inset. The cost is that on a short
+     screen the research notice under the buttons starts below the fold,
+     which is the right thing to give up — it is a legal line a scroll away,
+     and the alternative was cover eating 18% off an iPhone SE and 35% off an
+     opened Fold, which took the man's head off.
+
+     The cap stays for a phone on its side, where `HeroVideo` swaps to the
+     landscape cut: there the 3:4 request would be taller than the screen
+     several times over, so height has to be bounded and the wide clip fills
+     the resulting box on its own terms. Inert from tablet up, where the
+     panel is `display: contents`. */
+  .hero-player {
+    max-height: calc(100svh - var(--chrome-h) - 96px);
+    /* The floor stops the landscape panel collapsing to the sliver its height
+       budget alone would allow. Deliberately flat rather than clamped to the
+       viewport: on a 667 × 375 phone on its side, clamping buys 5px of scroll
+       and costs 31% of the frame to cover, where the flat floor crops 1%. The
+       hero is the top of a page that scrolls — 5px is not worth a third of
+       the picture. */
+    min-height: 380px;
+  }
+  @media (orientation: portrait) {
+    .hero-player {
+      /* A ceiling rather than a budget: the panel may use every pixel under
+         the chrome, but never more, so the hero can never be taller than the
+         screen it is the first thing on. Every phone from a 320×568 SE up
+         seats its full 3:4 well inside this, so on a phone it never engages
+         and the frame stays uncropped — it is there for the shapes that
+         cannot, an opened Fold at 673×841 being the one in the test set. */
+      max-height: calc(100svh - var(--chrome-h));
+      min-height: 0;
+    }
   }
 
   /* --- Narrow-width tables -------------------------------------------- */

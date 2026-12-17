@@ -188,7 +188,7 @@ export default function Navigation() {
 
       {/* Mobile panel */}
       {mobileOpen && (
-        <div className="safe-pb fixed inset-x-0 bottom-0 top-[calc(var(--bar-h)+var(--header-h)+env(safe-area-inset-top))] z-40 overflow-y-auto bg-white desktop:hidden">
+        <div className="safe-pb fixed inset-x-0 bottom-0 top-[var(--chrome-h)] z-40 overflow-y-auto bg-white desktop:hidden">
           <div className="container-header py-lg">
             <ul className="border-t border-[color:var(--border-hair)]">
               {MENU.map((group) => {

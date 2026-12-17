@@ -14,7 +14,7 @@ export default function ShopHeader() {
       <Navigation />
       <div
         aria-hidden
-        className="h-[calc(var(--bar-h)+var(--header-h)+env(safe-area-inset-top))]"
+        className="h-[var(--chrome-h)]"
       />
     </>
   );

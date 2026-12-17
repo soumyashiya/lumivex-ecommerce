@@ -20,7 +20,7 @@ export default function Home() {
       <AnnounceBar />
       <Navigation />
       {/* Clears the fixed notice strip + header */}
-      <main className="pt-[calc(var(--bar-h)+var(--header-h)+env(safe-area-inset-top))]">
+      <main className="pt-[var(--chrome-h)]">
         <Hero />
         <TrustStrip />
         <MobileIntro />

@@ -24,14 +24,26 @@ export default function Hero() {
       className="relative bg-shell tablet:overflow-hidden tablet:bg-green-deep desktop:h-[calc(100svh-var(--chrome-h))] desktop:max-h-[860px] desktop:min-h-[640px]"
     >
       {/* The player panel on phones. From tablet it has no box of its own, so
-          its children lay out against the section. The height cap keeps the
-          button row on the first screen of short phones, clear of the chat
-          button. */}
-      <div className="relative aspect-[3/4] max-h-[calc(100svh-var(--chrome-h)-140px)] min-h-[380px] w-full overflow-hidden rounded-b-card-round bg-green-deep tablet:contents">
+          its children lay out against the section.
+
+          The clip is a 3:4 cut, and the panel holds that ratio at every phone
+          size so `object-cover` never has anything to trim. Width is what
+          gives: the panel runs edge to edge until 3:4 would push it past the
+          height budget, and from there it takes the budget's own width and
+          centres. Without that cap a short screen — an iPhone SE, or a Fold
+          opened to 673 × 841 — squeezed the box wider than 3:4 and cover ate
+          the difference off the top and bottom of the frame: 18% on the SE
+          and 35% on the fold, which took the man's head off.
+
+          `.hero-player` (globals.css) carries the height budget and the width
+          cap derived from it, so the pair cannot drift apart. */}
+      <div className="hero-player relative mx-auto aspect-[3/4] w-full overflow-hidden rounded-b-card-round bg-green-deep tablet:contents">
         <div className="absolute inset-0 tablet:relative tablet:inset-auto tablet:aspect-video tablet:w-full desktop:absolute desktop:inset-0 desktop:aspect-auto">
           <HeroVideo
             src={slide.src}
             srcMobile={slide.srcMobile}
+            poster={slide.poster}
+            posterMobile={slide.posterMobile}
             active
             tintUntil={1.583}
             phoneControls
@@ -90,14 +102,14 @@ export default function Hero() {
           <ButtonLink
             href="/shop"
             arrow
-            className="flex-auto whitespace-nowrap px-smd text-sm min-[380px]:px-md min-[380px]:text-base"
+            className="flex-auto whitespace-nowrap px-smd text-sm max-[319px]:px-sm min-[380px]:px-md min-[380px]:text-base"
           >
             Shop all compounds
           </ButtonLink>
           <ButtonLink
             href="/#why-us"
             variant="outline"
-            className="flex-auto whitespace-nowrap px-smd py-[11px] text-sm min-[380px]:px-md min-[380px]:text-base"
+            className="flex-auto whitespace-nowrap px-smd py-[11px] text-sm max-[319px]:px-sm min-[380px]:px-md min-[380px]:text-base"
           >
             How we test
           </ButtonLink>
