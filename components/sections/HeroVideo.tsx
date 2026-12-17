@@ -5,6 +5,8 @@ import HeroControls from '@/components/sections/HeroControls';
 
 type Props = {
   src: string;
+  /** Portrait cut for phones (below 768px). Only one of the two is fetched. */
+  srcMobile?: string;
   className?: string;
   /** False while the slide is off-screen, so idle slides don't decode. */
   active?: boolean;
@@ -28,6 +30,7 @@ type Props = {
  */
 export default function HeroVideo({
   src,
+  srcMobile,
   className,
   active = true,
   tintUntil,
@@ -75,6 +78,22 @@ export default function HeroVideo({
     return () => query.removeEventListener('change', apply);
   }, [phoneControls]);
 
+  // Browsers pick a <source> once, so crossing the phone breakpoint (rotating,
+  // resizing) has to ask for the choice to be made again.
+  useEffect(() => {
+    if (!srcMobile) return;
+    const query = window.matchMedia('(max-width: 767px)');
+    const swap = () => {
+      const video = ref.current;
+      if (!video) return;
+      const wasPlaying = !video.paused;
+      video.load();
+      if (wasPlaying) void video.play().catch(() => {});
+    };
+    query.addEventListener('change', swap);
+    return () => query.removeEventListener('change', swap);
+  }, [srcMobile]);
+
   const nativeControls = reduced && active && !phone;
 
   useEffect(() => {
@@ -116,7 +135,14 @@ export default function HeroVideo({
         {/* H.264 transcode of the hero footage. The original is HEVC, which
           Firefox can't decode at all and Chrome only plays where the platform
           supplies a hardware decoder — so it must not be the source here. */}
-        <source src={src} type="video/mp4" />
+        {/* The wide cut comes first: a browser that ignores `media` here then
+          falls back to it at every width. */}
+        <source
+          src={src}
+          type="video/mp4"
+          media={srcMobile ? '(min-width: 768px)' : undefined}
+        />
+        {srcMobile && <source src={srcMobile} type="video/mp4" />}
       </video>
       {tintUntil !== undefined && (
         <div

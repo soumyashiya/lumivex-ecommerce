@@ -8,8 +8,9 @@ import HeroVideo from '@/components/sections/HeroVideo';
  * Video hero. Desktop: full-bleed, screen height under the header, with the
  * copy over the clip's left side on a soft shade. Tablets: the clip runs full
  * width at its own 16:9, nothing cropped, with the copy underneath on green.
- * Phones: a rounded player panel with the headline over the clip's left side,
- * and the two buttons and the research-only notice on the page beneath it.
+ * Phones: a portrait cut of the clip in a rounded 3:4 panel, the headline over
+ * the empty floor at its foot, and the two buttons and the research-only
+ * notice on the page beneath it.
  *
  * The headline and body come from the first (video) entry in HERO_SLIDES;
  * the still slides are kept in data but no longer shown.
@@ -23,11 +24,14 @@ export default function Hero() {
       className="relative bg-shell tablet:overflow-hidden tablet:bg-green-deep desktop:h-[calc(100svh-var(--chrome-h))] desktop:max-h-[860px] desktop:min-h-[640px]"
     >
       {/* The player panel on phones. From tablet it has no box of its own, so
-          its children lay out against the section. */}
-      <div className="relative aspect-[8/5] max-h-[420px] w-full overflow-hidden rounded-b-card-round bg-green-deep tablet:contents">
+          its children lay out against the section. The height cap keeps the
+          button row on the first screen of short phones, clear of the chat
+          button. */}
+      <div className="relative aspect-[3/4] max-h-[calc(100svh-var(--chrome-h)-140px)] min-h-[380px] w-full overflow-hidden rounded-b-card-round bg-green-deep tablet:contents">
         <div className="absolute inset-0 tablet:relative tablet:inset-auto tablet:aspect-video tablet:w-full desktop:absolute desktop:inset-0 desktop:aspect-auto">
           <HeroVideo
             src={slide.src}
+            srcMobile={slide.srcMobile}
             active
             tintUntil={1.583}
             phoneControls
@@ -35,19 +39,19 @@ export default function Hero() {
           />
         </div>
 
-        {/* Shade on the copy side only, clear on the right. Tablets set the
-            copy below the clip, so they need none. */}
+        {/* Shade under the copy only: the foot of the clip on phones, its left
+            side on desktop. Tablets set the copy below, so they need none. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(8,24,24,0.82)_0%,rgba(8,24,24,0.62)_36%,rgba(8,24,24,0)_74%)] tablet:hidden desktop:block desktop:bg-[linear-gradient(90deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.22)_35%,rgba(0,0,0,0)_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(8,24,24,0.88)_0%,rgba(8,24,24,0.66)_24%,rgba(8,24,24,0)_48%)] tablet:hidden desktop:block desktop:bg-[linear-gradient(90deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.22)_35%,rgba(0,0,0,0)_60%)]"
         />
 
-        <div className="container-header pointer-events-none relative flex h-full items-center tablet:pointer-events-auto tablet:h-auto tablet:items-start tablet:py-2xl desktop:h-full desktop:items-center desktop:py-0">
+        <div className="container-header pointer-events-none relative flex h-full items-end pb-lg tablet:pointer-events-auto tablet:h-auto tablet:items-start tablet:py-2xl desktop:h-full desktop:items-center desktop:py-0">
           {/* Type and column measured off drinkag1.com: title 32 → 44 → 72px
               at 0.95 line height, normal tracking, weight 400, 16px below;
               subtitle 16/24 → 20/30; copy column 444px on desktop, 628px wide. */}
           <div className="max-w-full desktop:max-w-[444px] min-[1440px]:max-w-[628px]">
-            <h1 className="max-w-[6em] font-serif text-[clamp(1.625rem,8vw,2.5rem)] font-normal leading-[0.95] tracking-normal text-white [text-shadow:0_1px_24px_rgba(0,0,0,0.18)] tablet:max-w-none tablet:pb-md tablet:text-[44px] desktop:text-[72px]">
+            <h1 className="font-serif text-[clamp(1.625rem,8vw,2.5rem)] font-normal leading-[0.95] tracking-normal text-white [text-shadow:0_1px_24px_rgba(0,0,0,0.18)] tablet:pb-md tablet:text-[44px] desktop:text-[72px]">
               {slide.title.map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -55,7 +59,7 @@ export default function Hero() {
               ))}
             </h1>
             <span aria-hidden className="my-smd block h-px w-xl bg-earth-light tablet:hidden" />
-            <p className="max-w-[180px] text-sm leading-[18px] text-white tablet:hidden">
+            <p className="text-sm leading-[18px] text-white tablet:hidden">
               {slide.bodyShort ?? slide.body}
             </p>
             <p className="mb-md hidden text-[16px] leading-[24px] text-white tablet:block desktop:mb-lg desktop:text-[20px] desktop:leading-[30px]">

@@ -29,6 +29,8 @@ export type HeroSlide = {
   kind: 'video' | 'image';
   /** Video source, or the still shown for an image slide. */
   src: string;
+  /** Portrait (3:4) cut of the same clip, served below 768px. */
+  srcMobile?: string;
   /** Headline, one array entry per rendered line. */
   title: string[];
   body: string;
@@ -54,6 +56,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     kind: 'video',
     src: '/videos/new-hero-h264.mp4',
+    srcMobile: '/videos/new-hero-mobile-h264.mp4',
     title: ['Lab-tested peptides,', 'delivered cold.'],
     body: 'Research-grade peptides for UK and EU labs. Every batch third-party tested, with free cold-chain shipping and the certificate for your batch.',
     bodyShort: 'Research-grade peptides for UK and EU labs.',
