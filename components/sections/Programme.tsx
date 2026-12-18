@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { PRODUCTS, PROGRAMME } from '@/lib/data';
 import { ButtonLink } from '@/components/ui/Button';
-import { Certificate, Check, Flask, ShieldCheck, Snowflake } from '@/components/ui/Icons';
+import { Check } from '@/components/ui/Icons';
 
 /**
  * The offer block: a stone panel holding the product shot beside a deep
@@ -108,24 +108,11 @@ export default function Programme() {
 
 /**
  * Phones: the offer on one light card. Photo, heading and the delivery
- * schedule come first with the button straight after, then what is included.
- * The wide layout's first perk is left out, since it restates the heading.
+ * schedule, with the button straight after. The itemised "includes" list is
+ * left to the wide layout.
  */
 function ProgrammeCard() {
-  const { heading, body, scope, cta, href, deliveries, discountPercent, reassurance, perks } =
-    PROGRAMME;
-  const [, coldChain, priority, certificates] = perks;
-
-  const included = [
-    {
-      Icon: Flask,
-      title: scope.title,
-      text: `${PRODUCTS.length} research lines eligible · ${scope.text.toLowerCase()}`,
-    },
-    { Icon: Snowflake, ...coldChain },
-    { Icon: ShieldCheck, ...priority },
-    { Icon: Certificate, ...certificates },
-  ];
+  const { heading, body, cta, href, deliveries, discountPercent, reassurance } = PROGRAMME;
 
   return (
     <div className="container-ag py-2xl tablet:hidden">
@@ -170,26 +157,6 @@ function ProgrammeCard() {
           </p>
         </div>
       </div>
-
-      <p data-reveal className="label-mono mt-xl">
-        Every standing order includes
-      </p>
-      <ul data-reveal className="mt-xs">
-        {included.map(({ Icon, title, text }) => (
-          <li
-            key={title}
-            className="flex gap-md border-b border-[color:var(--border-hair)] py-md last:border-0 last:pb-0"
-          >
-            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-pill bg-green/10 text-green">
-              <Icon size={20} />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-md leading-6 text-black">{title}</h3>
-              <p className="mt-xxs text-sm text-cool-600">{text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

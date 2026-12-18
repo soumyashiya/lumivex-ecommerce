@@ -30,7 +30,7 @@ export default function Comparison() {
   );
 
   return (
-    <section className="section-y bg-white">
+    <section className="section-y hidden bg-white tablet:block">
       <div className="container-ag">
         <div className="grid grid-cols-1 items-center gap-xl desktop:grid-cols-2 desktop:gap-4xl">
           <div data-reveal>
